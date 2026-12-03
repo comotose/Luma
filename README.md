@@ -1,6 +1,23 @@
+<p align="center">
+  <img src="assets/readme/logo.svg" width="80" alt="Luma logo">
+</p>
+
 # Luma 1.1
 
+<p align="center">
+  <img src="assets/readme/banner.svg" width="100%" alt="Luma — концептуальная иллюстрация управления яркостью">
+</p>
+
 Регулятор яркости для Windows 10 и 11 x64. Ядро написано на Rust. Интерфейс работает в системном Microsoft Edge WebView2 Runtime. Для запуска используется Luma.exe, для установки в профиль текущего пользователя — Luma-1.0.0-x64.msi.
+
+## Возможности
+
+<p align="center">
+  <img src="assets/readme/multi-monitor.svg" width="48%" alt="Управление несколькими мониторами">
+  <img src="assets/readme/scheduling.svg" width="48%" alt="Расписание">
+  <img src="assets/readme/profiles.svg" width="48%" alt="Профили яркости">
+  <img src="assets/readme/hotkeys.svg" width="48%" alt="Горячие клавиши">
+</p>
 
 ## Экраны и трей
 
