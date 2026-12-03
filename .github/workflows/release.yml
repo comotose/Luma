@@ -1,0 +1,59 @@
+name: Build and Release Luma
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        run: rustup default stable-x86_64-pc-windows-msvc
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Install WiX
+        run: dotnet tool install --tool-path .wix wix --version 5.0.2
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          "VERSION=$version" >> $env:GITHUB_ENV
+          New-Item -ItemType Directory -Force dist
+          Copy-Item target/release/luma.exe "dist/Luma-$version.exe"
+          .\.wix\wix.exe build -arch x64 -d "ExePath=target/release/luma.exe" -d "IconPath=assets/luma.ico" -pdbtype none -o "dist/Luma-$version-x64.msi" installer/Luma.wxs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Luma-Windows-x64
+          path: dist/*
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v$env:VERSION"
+          gh release view $tag
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --target $env:GITHUB_SHA --title "Luma $env:VERSION" --generate-notes
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          gh release upload $tag (Get-ChildItem dist -File).FullName --clobber
